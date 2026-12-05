@@ -1,6 +1,5 @@
 
 import dotenv from 'dotenv'
-
 dotenv.config()
 
 import express from 'express'
@@ -27,6 +26,18 @@ app.get('/', (req, res) => {
   })
 })
 
+app.use(async (req, res, next) => {
+  try {
+    await connectDB()
+    next()
+  } catch (error) {
+    console.error('Database connection error:', error)
+    res.status(500).json({
+      message: 'Database connection failed'
+    })
+  }
+})
+
 app.use('/api/auth', authRoutes)
 app.use('/api/courses', courseRoutes)
 app.use('/api/enrollments', enrollmentRoutes)
@@ -36,14 +47,12 @@ app.use('/api/reviews', reviewRoutes)
 app.use('/api/certificates', certificateRoutes)
 app.use('/api/admin', adminRoutes)
 
-const PORT = process.env.PORT || 5001
+export default app
 
-const startServer = async () => {
-  await connectDB()
+if (process.env.NODE_ENV !== 'production') {
+  const PORT = process.env.PORT || 5001
 
   app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`)
   })
 }
-
-startServer()
